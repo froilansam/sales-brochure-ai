@@ -1,73 +1,99 @@
-# sales brochure
+<p align="center">
+  <img src="docs/mark.jpg" width="120" alt="Sales Brochure mark">
+</p>
 
-![a cream paper page with the headline one page](docs/cover.jpg)
+<h1 align="center">Sales Brochure</h1>
 
-an llm application. paste a company website and the model writes a one page brief, the kind a recruiter or investor would actually read. what they do, how they work, where theyre hiring.
+<p align="center">
+  An LLM application that turns a company website into a one-page brief.
+</p>
 
-the ai does two jobs. first it picks which pages are worth reading. then it writes the brief. the app just fetches the site and shows the text while the model is still talking.
+<p align="center">
+  <img src="docs/cover.jpg" alt="A cream paper page with the headline One page">
+</p>
 
-its not a chat. you type a url and the brief shows up on the page while its still being written.
+A recruiter or an investor pastes a public URL. The model reads the site and writes a short brief: what the company does, how it works, and where it is hiring. The text appears on the page while it is still being written.
 
-![letterpress mark](docs/mark.jpg)
+## How it works
 
-## what it does
+The model has two jobs.
 
-- reads the homepage and grabs the links
-- asks the model which pages belong in a brochure. about, company, careers, blog. skips terms, privacy, and email links
-- reads those pages and writes a short brief
-- streams it back so you see the text as it lands
+1. **Choose the pages.** The app fetches the homepage and collects every link. The model keeps the ones that belong in a brochure, such as about, company, careers, and blog. Terms, privacy, and email links are left out.
+2. **Write the brief.** The app reads those pages and asks the model for a short brochure. The reply is streamed, so the page fills in as the tokens arrive.
 
-pages that only show up after javascript runs wont be read. we just look at the html the site sends back.
+The reader uses the HTML the site returns. Content that only appears after JavaScript runs is not included.
 
-## stack
+## Stack
 
-nothing crazy. node, express 5, and typescript for the api. openai is the llm, and the brief is streamed. react, vite, and tailwind for the page. cheerio to read the html.
+**API**
 
-## run it
+- Node.js and TypeScript
+- Express 5
+- OpenAI SDK, streamed chat completions
+- Cheerio, for reading HTML
+- Helmet, CORS, and Morgan
 
-need node 20 or newer, and an openai key.
+**Page**
+
+- React 19
+- Vite
+- Tailwind CSS 4, with the typography plugin
+- react-markdown
+
+**Tooling**
+
+- tsx, to run the API in development
+- concurrently, so one command starts both apps
+- npm workspaces
+
+Zod and express-rate-limit are installed. They are not wired into a route yet.
+
+## Run it
+
+Node 20 or newer, and an OpenAI API key.
 
 ```bash
 npm install
 cp server/.env.example server/.env
 ```
 
-put the key in `server/.env`, then:
+Add the key to `server/.env`, then start both the API and the page:
 
 ```bash
 npm run dev
 ```
 
-page is http://localhost:5173. api is http://localhost:3000.
+Open [http://localhost:5173](http://localhost:5173). The API listens on [http://localhost:3000](http://localhost:3000). The page proxies `/api` to the API, so the browser does not need a separate base URL.
 
-the page sends `/api` to the api, so you dont set a url in the browser.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Starts the API and the page |
+| `npm run build` | Builds both |
+| `npm start` | Runs the built API |
+| `npm run typecheck` | Type-checks both |
 
-## scripts
+## Environment
 
-- `npm run dev` starts both
-- `npm run build` builds both
-- `npm start` runs the built api
-- `npm run typecheck` checks both
+Copy `server/.env.example` to `server/.env`.
 
-## env
+| Variable | Required | Default |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | Yes | |
+| `PORT` | | `3000` |
+| `CORS_ORIGIN` | | `http://localhost:5173` |
+| `OPENAI_MODEL` | | Set in `server/src/config/env.ts` |
+| `OPENAI_API_URL` | | `https://api.openai.com/v1` |
+| `OPENAI_API_VERSION` | | Sent as the `OpenAI-Beta` header |
 
-`server/.env`
+If port 3000 is already taken, set `PORT` and point the proxy in `client/vite.config.ts` at the same port.
 
-- `PORT`, default `3000`
-- `CORS_ORIGIN`, default `http://localhost:5173`
-- `OPENAI_API_KEY`, this one you actually need
-- `OPENAI_MODEL`, optional
-- `OPENAI_API_URL`, optional, default `https://api.openai.com/v1`
-- `OPENAI_API_VERSION`, optional. sent as the `OpenAI-Beta` header
+## Project
 
-if something else is already on port 3000, change `PORT` and the proxy in `client/vite.config.ts` to the same port.
+```
+server/src/controller/ai.controller.ts   writes the brief
+server/src/utils/website.ts              fetches links and page text
+server/src/utils/ai.ts                   OpenAI client
+client/src/components/Brochure.tsx       the page
+```
 
-## layout
-
-tldr, the files that matter:
-
-- `server/src/controller/ai.controller.ts` writes the brief
-- `server/src/utils/website.ts` fetches links and page text
-- `client/src/components/Brochure.tsx` is the page
-
-`POST /api/ai/brochure` with `{ "prompt": "https://example.com" }` streams the brief as plain text.
+`POST /api/ai/brochure` accepts `{ "prompt": "https://example.com" }` and streams the brief as plain text.
