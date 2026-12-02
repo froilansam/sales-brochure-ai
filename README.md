@@ -2,7 +2,9 @@
 
 ![a cream paper page with the headline one page](docs/cover.jpg)
 
-paste a company website. you get a one page brief, the kind a recruiter or investor would actually read. what they do, how they work, where theyre hiring.
+an llm application. paste a company website and the model writes a one page brief, the kind a recruiter or investor would actually read. what they do, how they work, where theyre hiring.
+
+the ai does two jobs. first it picks which pages are worth reading. then it writes the brief. the app just fetches the site and shows the text while the model is still talking.
 
 its not a chat. you type a url and the brief shows up on the page while its still being written.
 
@@ -19,7 +21,7 @@ pages that only show up after javascript runs wont be read. we just look at the 
 
 ## stack
 
-nothing crazy. node, express 5, and typescript for the api. openai for the writing, streamed. react, vite, and tailwind for the page. cheerio to read the html.
+nothing crazy. node, express 5, and typescript for the api. openai is the llm, and the brief is streamed. react, vite, and tailwind for the page. cheerio to read the html.
 
 ## run it
 
