@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -6,6 +9,8 @@ import { env, isProduction } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { apiRouter } from "./routes/index.js";
+
+const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
 
 export function createApp() {
   // Gumagawa ng bagong Express app instance, ito yung main "server object" natin
@@ -22,6 +27,18 @@ export function createApp() {
 
   // Lahat ng routes natin ay naka-prefix sa /api (e.g. /api/health)
   app.use("/api", apiRouter);
+
+  // sa production, ito na rin ang page. yung GET / kanina ay 404 kasi api lang ang naka-serve
+  if (existsSync(clientDist)) {
+    app.use(express.static(clientDist));
+    app.use((req, res, next) => {
+      if (req.method !== "GET" && req.method !== "HEAD") return next();
+      if (req.path.startsWith("/api")) return next();
+      res.sendFile(path.join(clientDist, "index.html"), (err) => {
+        if (err) next(err);
+      });
+    });
+  }
 
   // Kapag walang tumamang route sa taas, dito babagsak at magre-return ng 404
   app.use(notFound);
